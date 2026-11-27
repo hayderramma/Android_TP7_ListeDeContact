@@ -1,80 +1,48 @@
 package com.example.contactsv3
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.Observer
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 
 /**
- * ViewModel partage au niveau de l'activite : il detient la collection en memoire.
- * Il survit a la rotation et constitue la source de verite commune entre
- * ListeContactsFragment, DetailContactFragment et CarteContactFragment.
+ * ViewModel partage au niveau de l'activite.
+ * La source de verite est desormais la base SQLite (Room) : le ViewModel
+ * expose le LiveData du DAO et garde un cache local pour la recherche par id.
  */
-class ContactsViewModel : ViewModel() {
+class ContactsViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _contacts = MutableLiveData(
-        listOf(
-            Contact(
-                id = "c1",
-                nom = "Dubois",
-                prenom = "Marie",
-                telephone = "0612345678",
-                email = "marie.dubois@example.com",
-                latitude = 48.8566,
-                longitude = 2.3522
-            ),
-            Contact(
-                id = "c2",
-                nom = "Martin",
-                prenom = "Lucas",
-                telephone = "0623456789",
-                email = "lucas.martin@example.com",
-                latitude = 45.7640,
-                longitude = 4.8357
-            ),
-            Contact(
-                id = "c3",
-                nom = "Bernard",
-                prenom = "Sophie",
-                telephone = "0634567890",
-                email = "sophie.bernard@example.com",
-                latitude = 43.2965,
-                longitude = 5.3698
-            ),
-            Contact(
-                id = "c4",
-                nom = "Petit",
-                prenom = "Hugo",
-                telephone = "0645678901",
-                email = "hugo.petit@example.com"
-                // Aucune position definie : cas "coordonnees absentes" a tester.
-            ),
-            Contact(
-                id = "c5",
-                nom = "Moreau",
-                prenom = "Emma",
-                telephone = "0656789012",
-                email = "emma.moreau@example.com",
-                latitude = 50.6292,
-                longitude = 3.0573
-            )
-        )
-    )
+    private val repository = ContactsRepository(ContactDatabase.get(application))
 
-    val contacts: LiveData<List<Contact>> = _contacts
+    val contacts: LiveData<List<Contact>> = repository.contacts
 
-    /** Recherche par identifiant stable, jamais par position dans la liste. */
-    fun getById(id: String): Contact? = _contacts.value?.firstOrNull { it.id == id }
+    private var cache: List<Contact> = emptyList()
+    private val cacheObserver = Observer<List<Contact>> { cache = it }
 
-    /**
-     * Remplace le contact par une copie : LiveData emet une nouvelle liste,
-     * ce qui declenche immediatement le rafraichissement de la RecyclerView.
-     */
-    fun update(contact: Contact) {
-        val current = _contacts.value.orEmpty()
-        _contacts.value = if (current.any { it.id == contact.id }) {
-            current.map { if (it.id == contact.id) contact.copy() else it }
-        } else {
-            current + contact.copy()
+    init {
+        contacts.observeForever(cacheObserver)
+
+        // Seed unique : les contacts de demonstration ne sont inserts que si
+        // la table est vide, donc les modifications survivent au redemarrage.
+        viewModelScope.launch {
+            if (repository.count() == 0) {
+                repository.insertAll(SeedContacts.contacts)
+            }
         }
+    }
+
+    /** Recherche synchrone dans le cache alimente par SQLite. */
+    fun getById(id: String): Contact? = cache.firstOrNull { it.id == id }
+
+    /** Ecriture asynchrone ; le LiveData du DAO rafraichit ensuite la liste. */
+    fun update(contact: Contact) {
+        viewModelScope.launch { repository.upsert(contact) }
+    }
+
+    override fun onCleared() {
+        contacts.removeObserver(cacheObserver)
+        super.onCleared()
     }
 }

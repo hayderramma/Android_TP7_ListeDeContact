@@ -12,7 +12,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
 endobj
 5 0 obj
-<< /Length 3100 >>
+<< /Length 3138 >>
 stream
 BT
 /F1 11 Tf
@@ -82,13 +82,15 @@ T*
 T*
 (garantit le bon contact apres filtrage.) Tj
 T*
-(- ViewModel partage au niveau de l activite : ContactsViewModel detient la collection en memoire.) Tj
+(- ViewModel partage au niveau de l activite : ContactsViewModel expose le LiveData de la base SQLite) Tj
 T*
-(DetailContactFragment appelle update\(contact\) ; LiveData emet une nouvelle liste et la RecyclerView) Tj
+(\(Room\). DetailContactFragment appelle update\(contact\) ; le DAO ecrit dans SQLite, LiveData emet une) Tj
 T*
-(se rafraichit immediatement. Ce choix a ete prefere au Fragment Result API car il existe une source) Tj
+(nouvelle liste et la RecyclerView se rafraichit immediatement. Ce choix a ete prefere au Fragment) Tj
 T*
-(de verite unique qui doit survivre a la rotation : aucun resultat inter-fragments n est necessaire.) Tj
+(Result API car il existe une source de verite unique qui doit survivre a la rotation : aucun) Tj
+T*
+(resultat inter-fragments n est necessaire.) Tj
 T*
 (- DetailViewModel \(propre au fragment\) conserve le brouillon sous forme de texte brut : une saisie) Tj
 T*
@@ -112,8 +114,6 @@ T*
 T*
 (global.) Tj
 T*
-() Tj
-T*
 ET
 
 endstream
@@ -122,12 +122,14 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
 endobj
 7 0 obj
-<< /Length 3245 >>
+<< /Length 3319 >>
 stream
 BT
 /F1 11 Tf
 50 792 Td
 14 TL
+() Tj
+T*
 (4. Strategie de filtrage) Tj
 T*
 () Tj
@@ -144,7 +146,49 @@ T*
 T*
 () Tj
 T*
-(5. Integration Google Maps) Tj
+(5. Base de donnees SQLite \(Room\)) Tj
+T*
+() Tj
+T*
+(Le TP autorisait une collection en memoire ; le projet a neanmoins ete dote d'une veritable base) Tj
+T*
+(SQLite via Room \(couche AndroidX au-dessus de SQLite\).) Tj
+T*
+() Tj
+T*
+(- Contact.kt est une entite Room : table contacts, cle primaire id, colonnes nom, prenom, telephone,) Tj
+T*
+(email, photoUri, latitude, longitude. Les proprietes calculees \(nomComplet, aPosition\) sont annotees) Tj
+T*
+(Ignore.) Tj
+T*
+(- ContactDao.kt contient les requetes : SELECT * ORDER BY nom, SELECT par id, COUNT\(*\), INSERT avec) Tj
+T*
+(OnConflictStrategy.REPLACE.) Tj
+T*
+(- ContactDatabase.kt construit le singleton contacts.db \(version 1\).) Tj
+T*
+(- ContactsRepository.kt separe le ViewModel du DAO.) Tj
+T*
+(- SeedContacts.kt insere les 5 contacts de demonstration uniquement si COUNT\(*\) == 0 : les) Tj
+T*
+(modifications faites par l'utilisateur sont donc conservees entre deux lancements.) Tj
+T*
+(- ContactsViewModel \(AndroidViewModel\) expose le LiveData du DAO et garde un cache pour getById\(id\).) Tj
+T*
+(Les ecritures passent par viewModelScope \(coroutines\) ; le LiveData emet une nouvelle liste apres) Tj
+T*
+(chaque UPDATE, ce qui rafraichit la RecyclerView sans code supplementaire.) Tj
+T*
+() Tj
+T*
+(Avantage : la persistance est reelle \(redemarrage, rotation\) et la communication entre fragments) Tj
+T*
+(reste identique : Bundle avec l'identifiant + ViewModel partage.) Tj
+T*
+() Tj
+T*
+(6. Integration Google Maps) Tj
 T*
 () Tj
 T*
@@ -162,7 +206,7 @@ T*
 T*
 () Tj
 T*
-(6. Tests effectues) Tj
+(7. Tests effectues) Tj
 T*
 () Tj
 T*
@@ -174,15 +218,29 @@ T*
 T*
 (A verifier sur appareil/emulateur : filtrage et effacement, selection dans une liste filtree,) Tj
 T*
-(modification puis retour liste actualisee, annulation, Appel/E-mail/Galerie/Camera avec annulations,) Tj
+(modification puis retour liste actualisee, persistance apres fermeture et relancement \(SQLite\),) Tj
 T*
-(coordonnees absentes/non numeriques/hors limites, marqueur et centrage Maps, retour carte vers) Tj
+(annulation, Appel/E-mail/Galerie/Camera avec annulations, coordonnees absentes/non numeriques/hors) Tj
 T*
-(detail, rotation et bouton Retour.) Tj
+(limites, marqueur et centrage Maps, retour carte vers detail, rotation et bouton Retour.) Tj
 T*
+ET
+
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 2312 >>
+stream
+BT
+/F1 11 Tf
+50 792 Td
+14 TL
 () Tj
 T*
-(7. Difficultes rencontrees) Tj
+(8. Difficultes rencontrees) Tj
 T*
 () Tj
 T*
@@ -204,7 +262,7 @@ T*
 T*
 () Tj
 T*
-(8. Questions de comprehension) Tj
+(9. Questions de comprehension) Tj
 T*
 () Tj
 T*
@@ -224,20 +282,6 @@ T*
 T*
 (vues d une ligne pour eviter les findViewById repetees lors du defilement.) Tj
 T*
-ET
-
-endstream
-endobj
-8 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
-endobj
-9 0 obj
-<< /Length 875 >>
-stream
-BT
-/F1 11 Tf
-50 792 Td
-14 TL
 (4. En filtrant on ne modifie pas la collection source et transmettons l identifiant stable du) Tj
 T*
 (Contact ; l Adapter travaille sur la liste filtree mais le clic ne depend jamais de sa position.) Tj
@@ -254,7 +298,7 @@ T*
 T*
 () Tj
 T*
-(9. Barème indicatif) Tj
+(10. Barème indicatif) Tj
 T*
 () Tj
 T*
@@ -274,12 +318,12 @@ xref
 0000000127 00000 n 
 0000000224 00000 n 
 0000000350 00000 n 
-0000003502 00000 n 
-0000003628 00000 n 
-0000006925 00000 n 
-0000007051 00000 n 
+0000003540 00000 n 
+0000003666 00000 n 
+0000007037 00000 n 
+0000007163 00000 n 
 trailer
 << /Size 10 /Root 1 0 R >>
 startxref
-7977
+9527
 %%EOF

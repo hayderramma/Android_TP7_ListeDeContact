@@ -45,8 +45,12 @@ Ou simplement ouvrir le dossier dans Android Studio et lancer l'application sur 
 ```
 app/src/main/java/com/example/contactsv3/
 ├── MainActivity.kt              Activité unique + navigation + titre
-├── Contact.kt                   Modèle (id, nom, prénom, téléphone, e-mail, photo, lat, lon)
-├── ContactsViewModel.kt         Collection en mémoire (source de vérité partagée)
+├── Contact.kt                   Modèle = entité Room (table contacts)
+├── ContactsViewModel.kt         ViewModel partagé, alimenté par SQLite
+├── ContactDao.kt                Requêtes SQLite (SELECT / COUNT / INSERT)
+├── ContactDatabase.kt           Singleton Room : contacts.db
+├── ContactsRepository.kt        Séparation ViewModel ↔ DAO
+├── SeedContacts.kt              Données initiales insérées une seule fois
 ├── ContactFilter.kt             Filtrage nom / prénom / téléphone, insensible à la casse
 ├── Coordinates.kt               Validation GPS (±90 / ±180), testable
 ├── ContactAdapter.kt            RecyclerView.Adapter + ViewHolder + DiffUtil
@@ -61,7 +65,22 @@ app/src/main/java/com/example/contactsv3/
 Ressources XML : `res/layout/` (5 écrans/lignes), `res/values/` (chaînes, couleurs, thème),
 `res/drawable/` (icôns vectorielles), `res/xml/file_paths.xml` (FileProvider pour la caméra).
 
-## 5. Choix de conception
+## 5. Base de données SQLite (Room)
+
+Le TP n’imposait pas la persistance, mais le projet dispose désormais d’une vraie base SQLite :
+
+- `Contact.kt` est une `@Entity` (table `contacts`, clé primaire `id`).
+- `ContactDao.kt` contient `SELECT * ... ORDER BY nom`, `COUNT(*)`, et `INSERT ... REPLACE`.
+- `ContactDatabase.kt` construit le singleton `contacts.db` une seule fois.
+- `ContactsRepository.kt` isole le DAO du ViewModel.
+- `SeedContacts.kt` fournit les 5 contacts de démo, insérés **uniquement si la table est vide**.
+- `ContactsViewModel` expose le `LiveData` du DAO : après un `Enregistrer`, la liste se
+  rafraîchit automatiquement et les modifications survivent au redémarrage de l’application.
+- Les écritures se font dans `viewModelScope` (coroutines) pour ne pas bloquer l’UI.
+
+Dépendances : `room-runtime`, `room-ktx`, `room-compiler` via **KSP** dans `app/build.gradle.kts`.
+
+## 6. Choix de conception
 
 | Point | Choix | Justification |
 |---|---|---|
@@ -71,7 +90,7 @@ Ressources XML : `res/layout/` (5 écrans/lignes), `res/values/` (chaînes, coul
 | Carte | `MapView` avec delegation explicite du cycle de vie | Évite d'empiler des `SupportMapFragment` enfants lors des recréations. |
 | Photos | `ActivityResultContracts.GetContent()` + contrat caméra maison | Gestion propre des annulations, permissions URI persistantes et `FileProvider`. |
 
-## 6. Navigation
+## 7. Navigation
 
 - `MainActivity.onCreate()` : `replace()` de la liste **uniquement si `savedInstanceState == null`**.
 - Liste → Détail : `replace(...).addToBackStack("detail")`.
@@ -79,7 +98,7 @@ Ressources XML : `res/layout/` (5 écrans/lignes), `res/values/` (chaînes, coul
 - Retour matériel ou bouton « Retour au détail » : `popBackStack()`.
 - `addOnBackStackChangedListener` met à jour le titre de l'action bar.
 
-## 7. Filtrage
+## 8. Filtrage
 
 - `ContactFilter.apply()` : `trim().lowercase(Locale.getDefault())`, recherche `contains` sur
   nom, prénom et téléphone ; requête vide → liste complète.
@@ -87,7 +106,7 @@ Ressources XML : `res/layout/` (5 écrans/lignes), `res/values/` (chaînes, coul
 - Le clic transmet `contact.id` : aucun risque d'indice décalé.
 - Un `TextView` « aucun contact » apparaît quand le résultat est vide.
 
-## 8. Vérification manuelle (check-list TP)
+## 9. Vérification manuelle (check-list TP)
 
 - [ ] Filtrer par nom / prénom / téléphone, avec et sans majuscules, puis effacer.
 - [ ] Ouvrir un contact depuis une liste filtrée (bonne fiche affichée).
