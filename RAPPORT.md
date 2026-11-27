@@ -36,7 +36,7 @@ ContactFilter.apply(contacts, query) est isole du Fragment et testable. Il appli
 
 Le TP autorisait une collection en memoire ; le projet a neanmoins ete dote d'une veritable base SQLite via Room (couche AndroidX au-dessus de SQLite).
 
-- Contact.kt est une entite Room : table contacts, cle primaire id, colonnes nom, prenom, telephone, email, photoUri, latitude, longitude. Les proprietes calculees (nomComplet, aPosition) sont annotees Ignore.
+- Contact.kt est une entite Room : table contacts, cle primaire id, colonnes nom, prenom, telephone, email, photoUri, latitude, longitude. Les proprietes calculees (nomComplet, aPosition) n'ont pas de champ de stockage : Room les ignore automatiquement.
 - ContactDao.kt contient les requetes : SELECT * ORDER BY nom, SELECT par id, COUNT(*), INSERT avec OnConflictStrategy.REPLACE.
 - ContactDatabase.kt construit le singleton contacts.db (version 1).
 - ContactsRepository.kt separe le ViewModel du DAO.

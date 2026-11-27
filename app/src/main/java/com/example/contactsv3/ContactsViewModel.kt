@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
  */
 class ContactsViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository = ContactsRepository(ContactDatabase.get(application))
+    private val repository = ContactsRepository(ContactDatabase.get(application).contactDao())
 
     val contacts: LiveData<List<Contact>> = repository.contacts
 

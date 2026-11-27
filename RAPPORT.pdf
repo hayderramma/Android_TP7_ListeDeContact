@@ -122,7 +122,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
 endobj
 7 0 obj
-<< /Length 3319 >>
+<< /Length 3363 >>
 stream
 BT
 /F1 11 Tf
@@ -158,9 +158,9 @@ T*
 T*
 (- Contact.kt est une entite Room : table contacts, cle primaire id, colonnes nom, prenom, telephone,) Tj
 T*
-(email, photoUri, latitude, longitude. Les proprietes calculees \(nomComplet, aPosition\) sont annotees) Tj
+(email, photoUri, latitude, longitude. Les proprietes calculees \(nomComplet, aPosition\) n'ont pas de) Tj
 T*
-(Ignore.) Tj
+(champ de stockage : Room les ignore automatiquement.) Tj
 T*
 (- ContactDao.kt contient les requetes : SELECT * ORDER BY nom, SELECT par id, COUNT\(*\), INSERT avec) Tj
 T*
@@ -320,10 +320,10 @@ xref
 0000000350 00000 n 
 0000003540 00000 n 
 0000003666 00000 n 
-0000007037 00000 n 
-0000007163 00000 n 
+0000007081 00000 n 
+0000007207 00000 n 
 trailer
 << /Size 10 /Root 1 0 R >>
 startxref
-9527
+9571
 %%EOF

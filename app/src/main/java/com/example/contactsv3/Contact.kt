@@ -1,7 +1,6 @@
 package com.example.contactsv3
 
 import androidx.room.Entity
-import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import java.util.UUID
 
@@ -21,11 +20,10 @@ data class Contact(
     val latitude: Double? = null,
     val longitude: Double? = null
 ) {
-    @Ignore
+    // Proprietes calculees : Room les ignore automatiquement (pas de champ de stockage).
     val nomComplet: String
         get() = listOf(prenom, nom).filter { it.isNotBlank() }.joinToString(" ")
 
-    @Ignore
     val aPosition: Boolean
         get() = latitude != null && longitude != null
 }
